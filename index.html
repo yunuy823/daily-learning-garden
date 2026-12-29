@@ -10,7 +10,11 @@
 <section class="panel"><h2>① 選擇今天要複習的科目</h2><div class="row"><button class="subject lang" onclick="choose('國語')">📖 國語<small>南一版本・注音輔助</small></button><button class="subject math" onclick="choose('數學')">🔢 數學<small>翰林／康軒版本</small></button></div></section>
 <section class="panel"><h2>② 設定練習內容</h2><div class="row"><div class="field"><label>科目</label><select id="subject" onchange="sync()"><option>國語</option><option>數學</option></select></div><div class="field" id="pubbox"><label>數學版本</label><select id="publisher" onchange="sync()"><option>翰林</option><option>康軒</option></select></div><div class="field"><label>練習題數</label><select id="count"><option value="5">5 題（輕鬆練習）</option><option value="8">8 題</option><option value="10">10 題</option></select></div></div><div class="tabs" id="topics"></div><button class="primary" onclick="start()">開始今日練習 →</button><p class="muted" id="note">南一版方向原創題目，國語附注音。</p></section>
 <section class="panel hidden" id="quiz"><div class="row" style="justify-content:space-between"><h2 id="quiztitle">今日練習</h2><span class="muted" id="counter"></span></div><div class="progress"><span id="bar"></span></div><div class="muted" id="topiclabel"></div><div class="question" id="question"></div><div class="choices" id="choices"></div><div id="feedback"></div><div class="row" style="margin-top:14px"><button class="primary hidden" id="next" onclick="next()">下一題 →</button><button class="secondary" onclick="restart()">結束練習</button></div></section>
-<section class="panel hidden" id="result"><h2>🎉 今日練習完成！</h2><p>你完成了今天的努力，太棒了！</p><div class="score" id="score"></div><p class="muted" id="resulttext"></p><button class="primary" onclick="restart()">再練習一次</button></section>
+<section class="panel hidden" id="result"><h2>🎉 今日練習完成！</h2><p>你完成了今天的努力，太棒了！</p><div class="score" id="score"></div><p class="muted" id="resulttext"></p><button class="primary" id="submitScoreBtn" onclick="submitScore()">
+  📩 提交成績
+</button>
+<p id="submitMessage" class="muted"></p>
+<button class="secondary" onclick="restart()">返回練習首頁</button></section>
 <section class="panel"><h2>📌 課程設計說明</h2><p class="muted" style="line-height:1.8;margin:0">國語：南一版本方向，注音、識字、造詞與短句閱讀。數學：可選翰林或康軒，練習二年級常見的數與計算、乘法入門、時間、長度及圖形。各校進度可能不同，請依老師目前教到的單元選擇。題目為原創練習，非課本原文。</p></section>
 <footer>每日學習樂園 · 二年級專用</footer></main>
 <script>
@@ -67,7 +71,56 @@ function start(){let s=document.getElementById('subject').value;qs=[...data[s][t
 function render(){done=false;let q=qs[idx];document.getElementById('counter').textContent=`第 ${idx+1} 題／共 ${qs.length} 題`;document.getElementById('bar').style.width=(idx/qs.length*100)+'%';document.getElementById('question').textContent=q[0];let opts=[q[1],q[2],q[3]].sort(()=>Math.random()-.5);document.getElementById('choices').innerHTML=opts.map(o=>`<button class="choice" onclick="answer(this)">${o}</button>`).join('');document.getElementById('feedback').innerHTML='';document.getElementById('next').classList.add('hidden')}
 function answer(btn){if(done)return;done=true;let q=qs[idx],ok=btn.textContent===q[4];if(ok)score++;document.querySelectorAll('.choice').forEach(b=>{b.disabled=true;if(b.textContent===q[4])b.classList.add('selected')});document.getElementById('feedback').innerHTML=`<div class="feedback ${ok?'good':'try'}"><b>${ok?'答對了！真棒！🌟':'再記住這個小提示：'}</b><br>${q[5]}${ok?'':'<br>正確答案：'+q[4]}</div>`;let n=document.getElementById('next');n.textContent=idx===qs.length-1?'看練習結果':'下一題 →';n.classList.remove('hidden')}
 function next(){idx++;if(idx>=qs.length){document.getElementById('quiz').classList.add('hidden');document.getElementById('result').classList.remove('hidden');document.getElementById('score').textContent=`${score}／${qs.length} 題答對`;document.getElementById('resulttext').textContent=score===qs.length?'全部答對！今天的練習完成得非常好！':'練習完成了！看看提示，再挑戰一次吧。';document.getElementById('result').scrollIntoView({behavior:'smooth'});return}render()}
-function restart(){document.getElementById('quiz').classList.add('hidden');document.getElementById('result').classList.add('hidden')}
+
+function submitScore() {
+  const student = localStorage.getItem("currentStudentId");
+
+  if (!student) {
+    alert("請先選擇學生代號！");
+    return;
+  }
+
+  const subject = document.getElementById("subject").value;
+  const key = subject === "國語" ? "chinese" : "math";
+
+  const records = JSON.parse(
+    localStorage.getItem("studentRecords") || "{}"
+  );
+
+  if (!records[student]) {
+    records[student] = {
+      chinese: [],
+      math: [],
+      completed: []
+    };
+  }
+
+  const result = {
+    score: score,
+    total: qs.length,
+    topic: topic,
+    publisher: subject === "數學"
+      ? document.getElementById("publisher").value
+      : "南一",
+    date: new Date().toLocaleString("zh-TW")
+  };
+
+  records[student][key].push(result);
+  records[student].completed.push(result.date);
+
+  localStorage.setItem(
+    "studentRecords",
+    JSON.stringify(records)
+  );
+
+  document.getElementById("submitScoreBtn").disabled = true;
+  document.getElementById("submitMessage").textContent =
+    "✅ " + student + " 的成績已成功提交！";
+
+  showStudentScores();
+}
+
+  function restart(){document.getElementById('quiz').classList.add('hidden');document.getElementById('result').classList.add('hidden')}
 sync();
 </script>
 
@@ -127,7 +180,7 @@ localStorage.setItem("studentRecords", JSON.stringify(allRecords));
 <section id="teacherPanel" style="margin:20px;padding:16px;border:2px solid #8baddb;border-radius:16px;">
   <h2>👩‍🏫 老師管理區</h2>
   <p>學生個別練習紀錄（目前裝置）</p>
-  <button type="button" onclick="showStudentRecords()">
+  <button type="button" onclick="showStudentScores()">
     查看學生紀錄
   </button>
   <div id="teacherRecords" style="margin-top:16px;"></div>
