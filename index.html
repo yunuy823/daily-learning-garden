@@ -123,4 +123,51 @@ localStorage.setItem("studentRecords", JSON.stringify(allRecords));
 });
 </script>
 
+
+<section id="teacherPanel" style="margin:20px;padding:16px;border:2px solid #8baddb;border-radius:16px;">
+  <h2>👩‍🏫 老師管理區</h2>
+  <p>學生個別練習紀錄（目前裝置）</p>
+  <button type="button" onclick="showStudentRecords()">
+    查看學生紀錄
+  </button>
+  <div id="teacherRecords" style="margin-top:16px;"></div>
+</section>
+
+<script>
+function showStudentRecords() {
+  const records = JSON.parse(
+    localStorage.getItem("studentRecords") || "{}"
+  );
+
+  const area = document.getElementById("teacherRecords");
+  area.innerHTML = "";
+
+  for (let i = 1; i <= 20; i++) {
+    const id = "學生" + String(i).padStart(2, "0");
+    const data = records[id] || {
+      chinese: [],
+      math: [],
+      completed: []
+    };
+
+    const card = document.createElement("div");
+    card.style.cssText =
+      "padding:12px;margin:10px 0;background:#f1f5fb;border-radius:10px;";
+
+    const title = document.createElement("strong");
+    title.textContent = id;
+
+    const detail = document.createElement("p");
+    detail.textContent =
+      "國語紀錄：" + data.chinese.length +
+      " 筆｜數學紀錄：" + data.math.length +
+      " 筆｜完成項目：" + data.completed.length;
+
+    card.appendChild(title);
+    card.appendChild(detail);
+    area.appendChild(card);
+  }
+}
+</script>
+
 </body></html>
