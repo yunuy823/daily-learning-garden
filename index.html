@@ -69,4 +69,42 @@ function answer(btn){if(done)return;done=true;let q=qs[idx],ok=btn.textContent==
 function next(){idx++;if(idx>=qs.length){document.getElementById('quiz').classList.add('hidden');document.getElementById('result').classList.remove('hidden');document.getElementById('score').textContent=`${score}／${qs.length} 題答對`;document.getElementById('resulttext').textContent=score===qs.length?'全部答對！今天的練習完成得非常好！':'練習完成了！看看提示，再挑戰一次吧。';document.getElementById('result').scrollIntoView({behavior:'smooth'});return}render()}
 function restart(){document.getElementById('quiz').classList.add('hidden');document.getElementById('result').classList.add('hidden')}
 sync();
-</script></body></html>
+</script>
+
+<!-- 學生代號選擇 -->
+<section class="panel" id="studentLogin">
+  <h2>🎒 選擇你的學生座號</h2>
+  <p>請選擇自己的代號，再開始今天的練習。</p>
+  <select id="studentNumber">
+    <option value="">請選擇學生代號</option>
+  </select>
+  <button type="button" id="confirmStudent">開始學習</button>
+  <p id="studentMessage"></p>
+</section>
+
+<script>
+const studentSelect = document.getElementById("studentNumber");
+
+for (let i = 1; i <= 20; i++) {
+  const option = document.createElement("option");
+  option.value = "學生" + String(i).padStart(2, "0");
+  option.textContent = option.value;
+  studentSelect.appendChild(option);
+}
+
+document.getElementById("confirmStudent").addEventListener("click", function () {
+  const student = studentSelect.value;
+
+  if (!student) {
+    document.getElementById("studentMessage").textContent =
+      "請先選擇學生代號！";
+    return;
+  }
+
+  window.currentStudentId = student;
+  document.getElementById("studentMessage").textContent =
+    "歡迎 " + student + "！請開始今天的練習。";
+});
+</script>
+
+</body></html>
