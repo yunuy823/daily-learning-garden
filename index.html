@@ -189,6 +189,9 @@ localStorage.setItem("studentRecords", JSON.stringify(allRecords));
 </section>
 <section id="teacherPanel" style="display:none;margin:20px;padding:16px;border:2px solid #8baddb;border-radius:16px;">
   <h2>👩‍🏫 老師管理區</h2>
+  <button type="button" onclick="exportStudentScores()">
+  📊 匯出全部學生成績
+</button>
   <button type="button"
   onclick="
     document.getElementById('teacherPanel').style.display='none';
@@ -437,6 +440,53 @@ function checkTeacherPassword() {
   } else {
     alert("密碼錯誤，請再試一次！");
   }
+}
+</script>
+  <script>
+function exportStudentScores() {
+  const records = JSON.parse(
+    localStorage.getItem("studentRecords") || "{}"
+  );
+
+  let csv = "\uFEFF學生代號,日期,科目,單元,答對題數,總題數\n";
+
+  for (let i = 1; i <= 20; i++) {
+    const id = "學生" + String(i).padStart(2, "0");
+    const data = records[id] || {
+      chinese: [],
+      math: []
+    };
+
+    [...(data.chinese || []).map(x => ({...x, subject:"國語"})),
+     ...(data.math || []).map(x => ({...x, subject:"數學"}))]
+      .forEach(item => {
+        const row = [
+          id,
+          item.date || "",
+          item.subject,
+          item.topic || "",
+          item.score,
+          item.total
+        ];
+
+        csv += row.map(value =>
+          '"' + String(value).replace(/"/g, '""') + '"'
+        ).join(",") + "\n";
+      });
+  }
+
+  const blob = new Blob([csv], {
+    type: "text/csv;charset=utf-8;"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "每日學習樂園_學生成績.csv";
+  link.click();
+
+  URL.revokeObjectURL(url);
 }
 </script>
 </body></html>
