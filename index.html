@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>每日學習樂園｜二年級</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3eee5;color:#302b28;font-family:system-ui,"Noto Sans TC",sans-serif}
+header{text-align:center;padding:22px 12px;background:#fffaf0;border-bottom:3px solid #332f2b}
+header h1{font-size:25px;margin:0}
+header p{margin:6px;color:#81786e;font-size:13px}
+main{max-width:720px;margin:18px auto;padding:0 14px 40px}
+.panel{background:white;border:2px solid #332f2b;border-radius:17px;padding:17px;margin-bottom:15px;box-shadow:0 3px 0 #332f2b}
+h2{font-size:20px;margin:0 0 12px}
+input{width:100%;padding:13px;border:2px solid #332f2b;border-radius:10px;font-size:16px}
+button{border:2px solid #332f2b;border-radius:12px;padding:12px 15px;background:#fff;font-size:16px;font-weight:bold;cursor:pointer;color:#302b28}
+button:active{transform:translateY(2px)}
+.primary{background:#ffd34e}
+.subjects{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.subject{padding:20px 8px;font-size:19px}
+.subject span{display:block;font-size:32px;margin-bottom:7px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.hidden{display:none!important}
+.notice{background:#fff1df;padding:12px;border-radius:10px;color:#a34d2d;font-size:14px}
+.progress{height:12px;background:#eee;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress div{height:100%;background:#65a878;width:0;transition:.3s}
+.question{font-size:21px;font-weight:bold;line-height:1.6;margin:18px 0}
+.answers{display:grid;gap:10px}
+.answers button{text-align:left;padding:15px}
+.answers button.correct{background:#d9f2df;border-color:#39834c}
+.answers button.wrong{background:#ffe0dc;border-color:#bd5346}
+.feedback{margin:14px 0;font-weight:bold;min-height:26px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.small{font-size:13px;color:#81786e}
+.score{font-size:30px;font-weight:bold;color:#39834c}
+footer{text-align:center;color:#81786e;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>🐱 每日學習樂園</h1>
+<p>國小二年級｜每天進步一點點！</p>
+</header>
+<main>
+<section id="home">
+<div class="panel">
+<h2>👋 歡迎來到學習樂園！</h2>
+<p>先輸入自己的名字，再開始今天的複習吧！</p>
+<input id="student" placeholder="輸入你的名字">
+<p class="small">請選擇自己的名字，不要使用同學的名字。</p>
+</div>
+<div class="panel">
+<h2>📚 今日複習任務</h2>
+<div class="subjects">
+<button class="subject primary" onclick="start('國語')">
+<span>📖</span>國語練習
+<small>挑戰 8 題</small>
+</button>
+<button class="subject primary" onclick="start('數學')">
+<span>🔢</span>數學練習
+<small>挑戰 8 題</small>
+</button>
+</div>
+</div>
+<div class="panel">
+<h2>⭐ 今日學習紀錄</h2>
+<div id="record">國語：尚未完成<br>數學：尚未完成</div>
+</div>
+<div class="panel">
+<h2>🎮 學習遊戲</h2>
+<p id="lock">完成國語和數學練習，就能解鎖遊戲喔！</p>
+<button id="gameButton" disabled onclick="playGame()">🔒 尚未解鎖</button>
+<div id="game" class="hidden"></div>
+</div>
+</section>
+
+<section id="quiz" class="hidden">
+<div class="panel">
+<div class="row">
+<strong id="subjectTitle">國語練習</strong>
+<span id="counter">第 1 / 8 題</span>
+</div>
+<div class="progress"><div id="bar"></div></div>
+<div class="question" id="question"></div>
+<div class="answers" id="answers"></div>
+<div class="feedback" id="feedback"></div>
+<button id="next" class="primary hidden" onclick="nextQuestion()">下一題 ➜</button>
+</div>
+</section>
+
+<section id="result" class="hidden">
+<div class="panel" style="text-align:center">
+<h2>🎉 練習完成！</h2>
+<div class="score" id="finalScore"></div>
+<p id="resultMessage"></p>
+<p id="wrongSummary"></p>
+<button class="primary" onclick="retryWrong()">🔁 錯題再挑戰</button>
+<button onclick="goHome()">回到首頁</button>
+</div>
+</section>
+</main>
+<footer>每日學習樂園｜老師用心製作・天天快樂學習 🐾</footer>
+
+<script>
+const bank={
+國語:[
+{q:"「美麗」的相反詞是？",a:["漂亮","醜陋","可愛"],c:1},
+{q:"哪一個字的讀音是「ㄔㄤˊ」？",a:["長","張","章"],c:0},
+{q:"「春風吹來，花兒笑了。」使用了哪種修辭？",a:["擬人","排比","設問"],c:0},
+{q:"「專心」的相近詞是？",a:["認真","吵鬧","粗心"],c:0},
+{q:"哪一個句子最通順？",a:["我把書本放進書包。","我書包把放進書本。","放進我書包把書本。"],c:0},
+{q:"「一望無際」最適合形容？",a:["廣大的海洋","小小的盒子","短短的鉛筆"],c:0},
+{q:"「雖然下雨，但是我還是去上學。」表示？",a:["轉折","並列","選擇"],c:0},
+{q:"哪個詞語有錯別字？",a:["風景優美","再接再勵","五顏六色"],c:1},
+{q:"「弟弟高興得跳起來。」哪個詞語表示心情？",a:["弟弟","高興","跳起來"],c:1},
+{q:"「鳥兒在樹上唱歌。」句子的主角是？",a:["樹","鳥兒","歌聲"],c:1}
+],
+數學:[
+{q:"36 + 27 = ？",a:["53","63","73"],c:1},
+{q:"85 - 39 = ？",a:["46","56","54"],c:0},
+{q:"5 個 10 和 3 個 1 合起來是多少？",a:["35","53","503"],c:1},
+{q:"一盒彩色筆有 12 枝，買 3 盒共有幾枝？",a:["24","36","48"],c:1},
+{q:"1 小時等於幾分鐘？",a:["30","60","100"],c:1},
+{q:"正方形有幾條一樣長的邊？",a:["2","3","4"],c:2},
+{q:"72 比 48 多多少？",a:["24","34","20"],c:0},
+{q:"一個三角形有幾個角？",a:["2","3","4"],c:1},
+{q:"小明有 50 元，買了 28 元的文具，剩下多少元？",a:["22","28","32"],c:0},
+{q:"2、4、6、8，下一個數字是？",a:["9","10","12"],c:1}
+]
+};
+
+let subject="",questions=[],index=0,score=0,wrong=[],currentWrong=[];
+let completed={國語:false,數學:false};
+
+function shuffle(arr){
+ return [...arr].sort(()=>Math.random()-.5);
+}
+function show(id){
+ ["home","quiz","result"].forEach(x=>document.getElementById(x).classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+}
+function start(s){
+ subject=s;
+ questions=shuffle(bank[s]).slice(0,8);
+ index=0;score=0;wrong=[];
+ show("quiz");render();
+}
+function render(){
+ const q=questions[index];
+ document.getElementById("subjectTitle").textContent=subject+"練習";
+ document.getElementById("counter").textContent=`第 ${index+1} / ${questions.length} 題`;
+ document.getElementById("bar").style.width=(index/questions.length*100)+"%";
+ document.getElementById("question").textContent=q.q;
+ document.getElementById("feedback").textContent="";
+ document.getElementById("next").classList.add("hidden");
+ const box=document.getElementById("answers");
+ box.innerHTML="";
+ q.a.forEach((a,i)=>{
+  const b=document.createElement("button");
+  b.textContent=["A. ","B. ","C. "][i]+a;
+  b.onclick=()=>answer(i,b);
+  box.appendChild(b);
+ });
+}
+function answer(i,btn){
+ const q=questions[index];
+ const buttons=document.querySelectorAll("#answers button");
+ buttons.forEach(b=>b.disabled=true);
+ if(i===q.c){
+  score++;
+  btn.classList.add("correct");
+  document.getElementById("feedback").textContent="🎉 答對了！你好棒！";
+ }else{
+  btn.classList.add("wrong");
+  buttons[q.c].classList.add("correct");
+  document.getElementById("feedback").textContent="再加油！正確答案："+q.a[q.c];
+  wrong.push(q);
+ }
+ document.getElementById("next").classList.remove("hidden");
+ document.getElementById("bar").style.width=((index+1)/questions.length*100)+"%";
+}
+function nextQuestion(){
+ index++;
+ if(index<questions.length)render();
+ else finish();
+}
+function finish(){
+ completed[subject]=true;
+ currentWrong=wrong;
+ show("result");
+ document.getElementById("finalScore").textContent=score+" / "+questions.length+" 分";
+ document.getElementById("resultMessage").textContent=score>=6?"表現很棒！繼續保持！":"完成練習了！再多練習就會更進步！";
+ document.getElementById("wrongSummary").textContent=wrong.length?`還有 ${wrong.length} 題可以再挑戰。`:"全部答對！太厲害了！";
+ updateHome();
+}
+function retryWrong(){
+ if(!currentWrong.length){
+  alert("沒有錯題，太棒了！");
+  return;
+ }
+ questions=shuffle(currentWrong);
+ wrong=[];index=0;score=0;
+ show("quiz");render();
+}
+function goHome(){
+ show("home");updateHome();
+}
+function updateHome(){
+ document.getElementById("record").innerHTML=
+ "國語："+(completed.國語?"✅ 已完成":"尚未完成")+"<br>"+
+ "數學："+(completed.數學?"✅ 已完成":"尚未完成");
+ const unlocked=completed.國語&&completed.數學;
+ document.getElementById("gameButton").disabled=!unlocked;
+ document.getElementById("gameButton").textContent=unlocked?"🎮 開始學習遊戲":"🔒 尚未解鎖";
+ document.getElementById("lock").textContent=unlocked?"恭喜完成今日任務！遊戲解鎖囉！":"完成國語和數學練習，就能解鎖遊戲喔！";
+}
+function playGame(){
+ const words=["蘋果","學習","鉛筆","太陽","快樂","老師"];
+ const word=words[Math.floor(Math.random()*words.length)];
+ const answer=prompt("🌟 看看你能不能回答！\n請輸入「"+word+"」這個詞語。");
+ if(answer===word)alert("答對了！你真棒！🎉");
+ else alert("再試一次！正確答案是："+word);
+}
+updateHome();
+</script>
+</body>
+</html>
