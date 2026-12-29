@@ -189,6 +189,11 @@ localStorage.setItem("studentRecords", JSON.stringify(allRecords));
 </section>
 <section id="teacherPanel" style="display:none;margin:20px;padding:16px;border:2px solid #8baddb;border-radius:16px;">
   <h2>👩‍🏫 老師管理區</h2>
+  <button type="button" onclick="showClassRanking()">
+  🏆 查看班級成績排行榜
+</button>
+
+<div id="classRanking" style="margin-top:16px;"></div>
   <button type="button" onclick="exportStudentScores()">
   📊 匯出全部學生成績
 </button>
@@ -489,4 +494,70 @@ function exportStudentScores() {
   URL.revokeObjectURL(url);
 }
 </script>
+
+<script>
+function showClassRanking() {
+  const records = JSON.parse(
+    localStorage.getItem("studentRecords") || "{}"
+  );
+
+  const ranking = [];
+
+  for (let i = 1; i <= 20; i++) {
+    const id = "學生" + String(i).padStart(2, "0");
+    const data = records[id] || {};
+
+    const all = [
+      ...(data.chinese || []),
+      ...(data.math || [])
+    ];
+
+    const correct = all.reduce(
+      (sum, item) => sum + Number(item.score || 0), 0
+    );
+
+    const total = all.reduce(
+      (sum, item) => sum + Number(item.total || 0), 0
+    );
+
+    ranking.push({
+      id,
+      attempts: all.length,
+      correct,
+      total,
+      rate: total ? correct / total * 100 : 0
+    });
+  }
+
+  ranking.sort((a, b) =>
+    b.rate - a.rate ||
+    b.correct - a.correct ||
+    a.id.localeCompare(b.id)
+  );
+
+  const area = document.getElementById("classRanking");
+  area.innerHTML = "<h3>🏆 班級成績排行榜</h3>";
+
+  ranking.forEach((item, index) => {
+    const card = document.createElement("div");
+
+    card.style.cssText =
+      "padding:12px;margin:8px 0;background:#f1f5fb;border-radius:10px;";
+
+    const rank = item.total
+      ? "第 " + (index + 1) + " 名"
+      : "尚無成績";
+
+    card.textContent =
+      rank + "｜" + item.id +
+      "｜答對率：" +
+      (item.total ? item.rate.toFixed(1) + "%" : "--") +
+      "｜答對：" + item.correct + "/" + item.total +
+      "｜練習：" + item.attempts + " 次";
+
+    area.appendChild(card);
+  });
+}
+</script>
+
 </body></html>
