@@ -194,6 +194,15 @@ localStorage.setItem("studentRecords", JSON.stringify(allRecords));
 </button>
 
 <div id="classRanking" style="margin-top:16px;"></div>
+  <button type="button" onclick="showSubjectRanking('chinese')">
+  📖 國語排行榜
+</button>
+
+<button type="button" onclick="showSubjectRanking('math')">
+  🔢 數學排行榜
+</button>
+
+<div id="subjectRanking" style="margin-top:16px;"></div>
   <button type="button" onclick="exportStudentScores()">
   📊 匯出全部學生成績
 </button>
@@ -550,6 +559,65 @@ function showClassRanking() {
 
     card.textContent =
       rank + "｜" + item.id +
+      "｜答對率：" +
+      (item.total ? item.rate.toFixed(1) + "%" : "--") +
+      "｜答對：" + item.correct + "/" + item.total +
+      "｜練習：" + item.attempts + " 次";
+
+    area.appendChild(card);
+  });
+}
+</script>
+
+<script>
+function showSubjectRanking(subject) {
+  const records = JSON.parse(
+    localStorage.getItem("studentRecords") || "{}"
+  );
+
+  const ranking = [];
+
+  for (let i = 1; i <= 20; i++) {
+    const id = "學生" + String(i).padStart(2, "0");
+    const data = records[id] || {};
+    const list = data[subject] || [];
+
+    const correct = list.reduce(
+      (sum, item) => sum + Number(item.score || 0), 0
+    );
+
+    const total = list.reduce(
+      (sum, item) => sum + Number(item.total || 0), 0
+    );
+
+    ranking.push({
+      id,
+      attempts: list.length,
+      correct,
+      total,
+      rate: total ? correct / total * 100 : 0
+    });
+  }
+
+  ranking.sort((a, b) =>
+    b.rate - a.rate ||
+    b.correct - a.correct ||
+    a.id.localeCompare(b.id)
+  );
+
+  const area = document.getElementById("subjectRanking");
+  area.innerHTML = "<h3>" +
+    (subject === "chinese" ? "📖 國語排行榜" : "🔢 數學排行榜") +
+    "</h3>";
+
+  ranking.forEach((item, index) => {
+    const card = document.createElement("div");
+    card.style.cssText =
+      "padding:12px;margin:8px 0;background:#f1f5fb;border-radius:10px;";
+
+    card.textContent =
+      (item.total ? "第 " + (index + 1) + " 名" : "尚無成績") +
+      "｜" + item.id +
       "｜答對率：" +
       (item.total ? item.rate.toFixed(1) + "%" : "--") +
       "｜答對：" + item.correct + "/" + item.total +
