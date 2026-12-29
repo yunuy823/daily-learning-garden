@@ -102,6 +102,22 @@ document.getElementById("confirmStudent").addEventListener("click", function () 
   }
 
   window.currentStudentId = student;
+
+localStorage.setItem("currentStudentId", student);
+
+const allRecords = JSON.parse(
+  localStorage.getItem("studentRecords") || "{}"
+);
+
+if (!allRecords[student]) {
+  allRecords[student] = {
+    chinese: [],
+    math: [],
+    completed: []
+  };
+}
+
+localStorage.setItem("studentRecords", JSON.stringify(allRecords));
   document.getElementById("studentMessage").textContent =
     "歡迎 " + student + "！請開始今天的練習。";
 });
