@@ -170,4 +170,82 @@ function showStudentRecords() {
 }
 </script>
 
+<script>
+/* 每位學生的練習成績記錄 */
+function saveStudentScore(subject, score, total) {
+  const student = localStorage.getItem("currentStudentId");
+
+  if (!student) {
+    alert("請先選擇學生代號！");
+    return;
+  }
+
+  const records = JSON.parse(
+    localStorage.getItem("studentRecords") || "{}"
+  );
+
+  if (!records[student]) {
+    records[student] = {
+      chinese: [],
+      math: [],
+      completed: []
+    };
+  }
+
+  const result = {
+    score: Number(score),
+    total: Number(total),
+    date: new Date().toLocaleString("zh-TW")
+  };
+
+  if (subject === "chinese") {
+    records[student].chinese.push(result);
+  } else if (subject === "math") {
+    records[student].math.push(result);
+  } else {
+    alert("科目設定錯誤！");
+    return;
+  }
+
+  localStorage.setItem(
+    "studentRecords",
+    JSON.stringify(records)
+  );
+
+  alert("成績已記錄！");
+}
+
+/* 老師查看每位學生的最新成績 */
+function showStudentScores() {
+  const records = JSON.parse(
+    localStorage.getItem("studentRecords") || "{}"
+  );
+
+  const area = document.getElementById("teacherRecords");
+  area.innerHTML = "";
+
+  for (let i = 1; i <= 20; i++) {
+    const id = "學生" + String(i).padStart(2, "0");
+    const data = records[id] || {
+      chinese: [],
+      math: []
+    };
+
+    const latest = (list) =>
+      list.length
+        ? list[list.length - 1].score + "/" +
+          list[list.length - 1].total
+        : "尚無紀錄";
+
+    const card = document.createElement("p");
+    card.textContent =
+      id +
+      "｜國語：" + latest(data.chinese) +
+      "｜數學：" + latest(data.math);
+
+    area.appendChild(card);
+  }
+}
+</script>
+
 </body></html>
