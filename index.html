@@ -179,6 +179,18 @@ localStorage.setItem("studentRecords", JSON.stringify(allRecords));
 
 <section id="teacherPanel" style="margin:20px;padding:16px;border:2px solid #8baddb;border-radius:16px;">
   <h2>👩‍🏫 老師管理區</h2>
+  <div style="margin:12px 0;">
+  <input
+    type="password"
+    id="teacherPassword"
+    placeholder="請輸入老師管理密碼"
+    style="padding:10px;border:1px solid #ccc;border-radius:8px;"
+  >
+
+  <button type="button" onclick="checkTeacherPassword()">
+    進入老師管理區
+  </button>
+</div>
   <p>學生個別練習紀錄（目前裝置）</p>
   <button type="button" onclick="showStudentScores()">
     查看學生紀錄
@@ -396,5 +408,17 @@ for (let i = 1; i <= 20; i++) {
   historySelect.appendChild(option);
 }
 </script>
+<script>
+function checkTeacherPassword() {
+  const password =
+    document.getElementById("teacherPassword").value;
 
+  if (password === "2468") {
+    alert("老師管理區入口已開啟！");
+    document.getElementById("teacherPanel").style.display = "block";
+  } else {
+    alert("密碼錯誤，請再試一次！");
+  }
+}
+</script>
 </body></html>
