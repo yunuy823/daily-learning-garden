@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>每日學習樂園｜二年級</title>
+<style>
+:root{--ink:#302b28;--cream:#fffaf0;--paper:#fffdf8;--yellow:#ffd34e;--orange:#ef765f;--green:#65a878;--line:#332f2b;--muted:#81786e}
+*{box-sizing:border-box}body{margin:0;background:#f3eee5;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif}
+header{background:var(--cream);border-bottom:2px solid var(--line);padding:18px 16px;text-align:center}
+h1{font-size:25px;margin:0 0 5px}header p{margin:0;color:var(--muted);font-size:13px}
+main{max-width:760px;margin:18px auto;padding:0 13px 40px}.panel{background:var(--paper);border:2px solid var(--line);border-radius:20px;padding:18px;margin:13px 0;box-shadow:0 4px 0 #d8d0c5}
+h2{font-size:19px;margin:0 0 13px}.notice{background:#fff0e9;border:2px solid var(--orange);border-radius:14px;padding:12px;font-size:14px;line-height:1.6;margin-bottom:15px}
+button,input,select,textarea{font:inherit}button{border:2px solid var(--line);border-radius:13px;background:white;padding:11px 14px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 var(--line);transition:.08s}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--yellow)}button.green{background:#dff1df}button.red{background:#ffe1dc}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.grid.two{grid-template-columns:repeat(2,1fr)}
+.namebtn{min-height:54px}.namebtn.selected{background:var(--yellow)}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.small{font-size:12px;color:var(--muted)}.hidden{display:none!important}
+.subject{display:inline-block;background:#f5eddb;border:1px solid #d7cbb6;border-radius:20px;padding:5px 10px;font-size:12px;margin-right:5px}
+.progress{height:12px;background:#eee4d4;border-radius:20px;overflow:hidden;margin:10px 0}.bar{height:100%;width:0;background:var(--green);transition:width .2s}
+.question{font-size:22px;line-height:1.5;font-weight:800;margin:15px 0 20px;white-space:pre-wrap}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}.answer{min-height:58px;font-size:17px}.answer.correct{background:#dff1df}.answer.wrong{background:#ffe1dc}
+.feedback{padding:12px;border-radius:12px;margin-top:13px;font-weight:700}.feedback.good{background:#e4f3e5}.feedback.bad{background:#ffebe6}
+input,select,textarea{width:100%;padding:10px;border:1.5px solid #aaa;border-radius:10px;background:white;margin:5px 0 12px}
+label{font-size:13px;font-weight:700}.stat{background:#f8f1e4;border-radius:12px;padding:12px;flex:1;min-width:110px}.stat b{display:block;font-size:23px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}
+@media(max-width:480px){.grid{grid-template-columns:repeat(2,1fr)}.answers{grid-template-columns:1fr}.question{font-size:20px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<header><h1>🐱 每日學習樂園</h1><p>國小二年級・國語 × 數學</p></header>
+<main>
+<section id="home" class="panel">
+ <div class="notice">📌 請先選擇自己的名字。請勿使用同學的名字作答，完成今天的練習就能看到成績！</div>
+ <h2>① 選擇年級</h2><button class="primary">國小二年級</button>
+ <h2 style="margin-top:20px">② 點選你的名字</h2>
+ <div id="students" class="grid"></div>
+ <p class="small">示範名單可由老師在「老師工具」中調整。正式使用前請換成班級代號或經家長同意的顯示名稱。</p>
+ <button id="start" class="primary" disabled style="width:100%;margin-top:8px">開始今天的作業</button>
+</section>
+
+<section id="dashboard" class="hidden">
+ <div class="panel">
+  <div class="row between"><div><span class="small">歡迎回來</span><h2 id="welcome" style="margin:2px 0">同學</h2></div><button id="switchUser">切換學生</button></div>
+  <div class="row">
+   <div class="stat"><span class="small">今日完成</span><b id="done">0 / 20</b></div>
+   <div class="stat"><span class="small">目前答對</span><b id="score">0</b></div>
+  </div>
+  <div class="progress"><div id="bar" class="bar"></div></div>
+  <div class="row"><span class="subject">📖 國語 10 題</span><span class="subject">🔢 數學 10 題</span></div>
+ </div>
+ <div class="panel" id="quiz">
+  <div class="row between"><span id="subjectLabel" class="subject">國語</span><span id="counter" class="small">第 1 / 20 題</span></div>
+  <div class="question" id="question"></div>
+  <div class="answers" id="answers"></div>
+  <div id="feedback" class="feedback hidden"></div>
+  <div class="row between" style="margin-top:16px"><span id="wait" class="small">選擇一個答案</span><button id="next" class="primary hidden">下一題 →</button></div>
+ </div>
+ <div class="panel hidden" id="finish">
+  <h2>🎉 今天完成了！</h2><p id="resultText"></p>
+  <div class="row"><div class="stat"><span class="small">答對</span><b id="finalCorrect">0</b></div><div class="stat"><span class="small">需要複習</span><b id="finalWrong">0</b></div></div>
+  <h2 style="margin-top:18px">🎮 完成作業，解鎖小遊戲</h2>
+  <div class="grid two"><button class="green" onclick="playGame('猜數字')">🔢 猜數字</button><button class="green" onclick="playGame('成語接龍')">📚 成語接龍</button></div>
+  <p id="gameMsg" class="small"></p>
+  <button id="retryWrong" class="primary" style="width:100%">練習今天的錯題</button>
+ </div>
+</section>
+
+<section id="teacher" class="panel hidden">
+ <div class="row between"><h2>🛠 老師工具</h2><button id="closeTeacher">返回學生頁</button></div>
+ <div class="notice">這是可操作的前端示範。資料目前只存在這台裝置的瀏覽器，老師 PIN 不是真正的帳號安全機制；正式上線需接雲端資料庫及教師登入。</div>
+ <h2>學生名單</h2><div class="row"><input id="newStudent" placeholder="輸入學生顯示名稱"><button id="addStudent" class="primary">新增</button></div>
+ <div id="studentList"></div>
+ <h2 style="margin-top:20px">新增練習題</h2>
+ <label>科目</label><select id="newSubject"><option>國語</option><option>數學</option></select>
+ <label>題目</label><textarea id="newQuestion" rows="2" placeholder="輸入題目"></textarea>
+ <label>選項（用半形逗號 , 分隔，請填四個）</label><input id="newOptions" placeholder="選項A,選項B,選項C,選項D">
+ <label>正確答案（填入選項完整文字）</label><input id="newCorrect" placeholder="正確答案">
+ <button id="saveQuestion" class="primary">儲存題目</button>
+ <h2 style="margin-top:20px">目前題庫</h2><div id="questionList"></div>
+ <button id="export" class="green" style="width:100%;margin-top:12px">匯出本機作答紀錄 CSV</button>
+ <button id="resetData" class="red" style="width:100%;margin-top:12px">清除這台裝置的示範資料</button>
+</section>
+<div style="text-align:center;margin:18px"><button id="teacherBtn">🔧 老師工具</button></div>
+</main>
+<footer>每日學習樂園・二年級示範版<br>正式使用請由老師管理帳號、名單與題庫。</footer>
+<script>
+const defaultStudents=['小明','小華','小美','小強','小安','小樂','小晴','小宇','小芸','小傑','小恩','Amy'];
+const defaults=[
+['國語','「春天來了，花朵都開了。」這句話主要在描寫什麼季節？',['春天','夏天','秋天','冬天'],'春天'],
+['國語','「高興」的相反詞是哪一個？',['難過','快樂','開心','興奮'],'難過'],
+['國語','下列哪一個字的注音是「ㄔㄨㄣ」？',['春','秋','冬','夏'],'春'],
+['國語','「小鳥在天空中飛翔。」句子中的動作是什麼？',['小鳥','天空','飛翔','中間'],'飛翔'],
+['國語','「又大又圓」最適合形容哪一個？',['月亮','鉛筆','細線','小草'],'月亮'],
+['國語','下列哪一個詞語適合形容願意幫助別人的人？',['熱心','粗心','吵鬧','懶惰'],'熱心'],
+['國語','「請、情、晴」三個字中，哪個字和天氣有關？',['請','情','晴','都不是'],'晴'],
+['國語','「妹妹一邊唱歌，一邊跳舞。」表示妹妹做了幾件事？',['一件','兩件','三件','四件'],'兩件'],
+['國語','下列哪一句有禮貌？',['借我！','謝謝你的幫忙。','快點給我。','走開！'],'謝謝你的幫忙。'],
+['國語','「大象的鼻子很長。」這句話在介紹大象的哪個特徵？',['耳朵','鼻子','尾巴','腳'],'鼻子'],
+['數學','36 + 27 = ?',['53','63','62','73'],'63'],
+['數學','82 - 35 = ?',['47','57','53','45'],'47'],
+['數學','4 個 5 合起來是多少？',['9','15','20','25'],'20'],
+['數學','一盒彩色筆有 12 枝，買了 2 盒，共有幾枝？',['14','20','22','24'],'24'],
+['數學','鐘面上，分針指向 12，時針指向 3，是幾點？',['12點','3點','6點','9點'],'3點'],
+['數學','下面哪個數比 408 大？',['398','408','418','380'],'418'],
+['數學','一條緞帶長 90 公分，用掉 35 公分，還剩幾公分？',['55','65','45','125'],'55'],
+['數學','三角形有幾個角？',['2','3','4','5'],'3'],
+['數學','小美有 25 元，又得到 18 元，現在有多少元？',['33','42','43','53'],'43'],
+['數學','一週有幾天？',['5','6','7','8'],'7']
+];
+const get=(k,d)=>JSON.parse(localStorage.getItem(k)||JSON.stringify(d));
+let students=get('play_students',defaultStudents), custom=get('play_custom',[]), records=get('play_records',[]);
+let current='',questions=[],index=0,correct=0,wrong=[],locked=false,wrongMode=false;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem('play_students',JSON.stringify(students));localStorage.setItem('play_custom',JSON.stringify(custom));localStorage.setItem('play_records',JSON.stringify(records))}
+function show(id){['home','dashboard','teacher'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function renderStudents(){ $('students').innerHTML='';students.forEach(n=>{let b=document.createElement('button');b.className='namebtn'+(current===n?' selected':'');b.textContent=n;b.onclick=()=>{current=n;renderStudents();$('start').disabled=false};$('students').append(b)})}
+function shuffled(a){return [...a].sort(()=>Math.random()-.5)}
+function startQuiz(list=null){questions=shuffled(list||[...defaults,...custom]).slice(0,list?list.length:20);index=0;correct=0;wrong=[];wrongMode=!!list;$('finish').classList.add('hidden');$('quiz').classList.remove('hidden');show('dashboard');$('welcome').textContent=current+'，加油！';renderQuestion()}
+function renderQuestion(){locked=false;$('feedback').classList.add('hidden');$('next').classList.add('hidden');$('wait').textContent='選擇一個答案';$('done').textContent=index+' / '+questions.length;$('score').textContent=correct;$('bar').style.width=(index/questions.length*100)+'%';$('counter').textContent=`第 ${index+1} / ${questions.length} 題`;$('subjectLabel').textContent=questions[index][0];$('question').textContent=questions[index][1];$('answers').innerHTML='';shuffled(questions[index][2]).forEach(opt=>{let b=document.createElement('button');b.className='answer';b.textContent=opt;b.onclick=()=>answer(opt,b);$('answers').append(b)})}
+function answer(opt,btn){if(locked)return;locked=true;let q=questions[index],ok=opt===q[3];if(ok)correct++;else wrong.push(q);[...$('answers').children].forEach(b=>{b.disabled=true;if(b.textContent===q[3])b.classList.add('correct');else if(b===btn)b.classList.add('wrong')});$('feedback').className='feedback '+(ok?'good':'bad');$('feedback').textContent=ok?'答對了！很棒！ 🎉':'再加油！正確答案是：'+q[3];$('feedback').classList.remove('hidden');$('wait').textContent='請看完解析，再繼續。';$('next').classList.remove('hidden');$('next').disabled=true;let remain=3;$('wait').textContent=`${remain} 秒後可以繼續`;let t=setInterval(()=>{remain--;$('wait').textContent=remain>0?`${remain} 秒後可以繼續`:'可以繼續囉！';if(remain<=0){clearInterval(t);$('next').disabled=false}},1000)}
+$('next').onclick=()=>{index++;if(index>=questions.length)finish();else renderQuestion()};
+function finish(){ $('quiz').classList.add('hidden');$('finish').classList.remove('hidden');$('done').textContent=questions.length+' / '+questions.length;$('bar').style.width='100%';$('finalCorrect').textContent=correct;$('finalWrong').textContent=wrong.length;$('resultText').textContent=`${current} 完成了 ${questions.length} 題，答對 ${correct} 題！`;$('score').textContent=correct;records.push({date:new Date().toLocaleDateString('sv-SE'),student:current,total:questions.length,correct,wrong:wrong.map(x=>x[1])});save();$('retryWrong').style.display=wrong.length?'block':'none'}
+$('start').onclick=()=>startQuiz();$('switchUser').onclick=()=>{current='';$('start').disabled=true;renderStudents();show('home')};
+$('retryWrong').onclick=()=>{if(wrong.length)startQuiz(wrong)};
+window.playGame=name=>{if(name==='猜數字'){let n=Math.floor(Math.random()*10)+1;let a=prompt('猜猜 1 到 10 的數字！');$('gameMsg').textContent=Number(a)===n?'猜對了！':'答案是 '+n+'，下次再挑戰！'}else{$('gameMsg').textContent='成語接龍：請接「一心一意」的最後一個字「意」，想一個以「意」開頭的成語。'}};
+$('teacherBtn').onclick=()=>{let pin=prompt('老師工具示範密碼：2468');if(pin!=='2468'){alert('密碼不正確');return}renderTeacher();show('teacher')};
+$('closeTeacher').onclick=()=>show(current?'dashboard':'home');
+function renderTeacher(){$('studentList').innerHTML=students.map((s,i)=>`<div class="row between"><span>${escapeHtml(s)}</span><button data-del="${i}" class="red">刪除</button></div>`).join('');document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{students.splice(+b.dataset.del,1);save();renderTeacher();renderStudents()});$('questionList').innerHTML=[...defaults,...custom].map((q,i)=>`<div class="small" style="padding:6px;border-bottom:1px solid #ddd">${i+1}. [${q[0]}] ${escapeHtml(q[1])}</div>`).join('')}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('addStudent').onclick=()=>{let n=$('newStudent').value.trim();if(!n)return;if(students.includes(n)){alert('名單已有這個名稱');return}students.push(n);$('newStudent').value='';save();renderTeacher();renderStudents()};
+$('saveQuestion').onclick=()=>{let s=$('newSubject').value,q=$('newQuestion').value.trim(),opts=$('newOptions').value.split(',').map(x=>x.trim()).filter(Boolean),c=$('newCorrect').value.trim();if(!q||opts.length!==4||!opts.includes(c)){alert('請填題目、四個選項，且正確答案必須完全符合其中一個選項。');return}custom.push([s,q,opts,c]);save();renderTeacher();$('newQuestion').value='';$('newOptions').value='';$('newCorrect').value='';alert('題目已加入本機題庫！')};
+$('export').onclick=()=>{let rows=[['日期','學生','題數','答對','錯題'],...records.map(r=>[r.date,r.student,r.total,r.correct,r.wrong.join(' | ')])];let csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='二年級作答紀錄.csv';a.click();URL.revokeObjectURL(a.href)};
+$('resetData').onclick=()=>{if(confirm('確定清除名單、老師新增題目及作答紀錄？')){['play_students','play_custom','play_records'].forEach(k=>localStorage.removeItem(k));students=[...defaultStudents];custom=[];records=[];renderTeacher();renderStudents()}};
+renderStudents();
+</script>
+</body></html>
