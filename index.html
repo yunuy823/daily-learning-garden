@@ -304,4 +304,97 @@ function showStudentScores() {
 }
 </script>
 
+<script>
+function showStudentHistory(studentId) {
+  const records = JSON.parse(
+    localStorage.getItem("studentRecords") || "{}"
+  );
+
+  const data = records[studentId] || {
+    chinese: [],
+    math: []
+  };
+
+  const allScores = [
+    ...data.chinese.map(item => ({
+      ...item,
+      subject: "國語"
+    })),
+    ...data.math.map(item => ({
+      ...item,
+      subject: "數學"
+    }))
+  ];
+
+  allScores.sort((a, b) =>
+    new Date(b.date) - new Date(a.date)
+  );
+
+  let html = "<h3>" + studentId + "｜歷次成績</h3>";
+
+  if (allScores.length === 0) {
+    html += "<p>目前還沒有提交成績。</p>";
+  } else {
+    html += `
+      <table style="width:100%;border-collapse:collapse;text-align:left;">
+        <tr>
+          <th>日期</th>
+          <th>科目</th>
+          <th>單元</th>
+          <th>成績</th>
+        </tr>
+    `;
+
+    allScores.forEach(item => {
+      html += `
+        <tr>
+          <td>${item.date}</td>
+          <td>${item.subject}</td>
+          <td>${item.topic || "未設定"}</td>
+          <td>${item.score}/${item.total}</td>
+        </tr>
+      `;
+    });
+
+    html += "</table>";
+  }
+
+  const area = document.getElementById("studentHistory");
+  area.innerHTML = html;
+  area.scrollIntoView({ behavior: "smooth" });
+}
+</script>
+
+<section class="panel" id="historyPanel">
+  <h2>📚 學生歷次成績查詢</h2>
+  <p>選擇學生代號，即可查看過去提交的練習成績。</p>
+
+  <select id="historyStudent">
+    <option value="">請選擇學生</option>
+  </select>
+
+  <button type="button" onclick="
+    const id = document.getElementById('historyStudent').value;
+    if (!id) {
+      alert('請先選擇學生！');
+    } else {
+      showStudentHistory(id);
+    }
+  ">查詢歷次成績</button>
+
+  <div id="studentHistory" style="margin-top:16px;overflow-x:auto;"></div>
+</section>
+
+<script>
+const historySelect = document.getElementById("historyStudent");
+
+for (let i = 1; i <= 20; i++) {
+  const id = "學生" + String(i).padStart(2, "0");
+  const option = document.createElement("option");
+  option.value = id;
+  option.textContent = id;
+  historySelect.appendChild(option);
+}
+</script>
+
 </body></html>
